@@ -11,16 +11,22 @@ jobs:
   streaker:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        # Renovate updates this one tag for the image and the npm package.
+        playwright: ["v1.66.0"]
+
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0
+      image: mcr.microsoft.com/playwright:${{ matrix.playwright }}
 
     steps:
       - name: Run Streaker!
         env:
+          PLAYWRIGHT_TAG: ${{ matrix.playwright }}
           TG_USERNAME: ${{ vars.TG_USERNAME }}
           TG_PASSWORD: ${{ secrets.TG_PASSWORD }}
         run: >
-          npm install playwright &&
+          npm install "playwright@${PLAYWRIGHT_TAG#v}" &&
           node -e '
             (async () => {
               const { chromium } = require("playwright");
